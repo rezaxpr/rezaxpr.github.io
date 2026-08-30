@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="auth" class="screen">
+  <div class="auth-card">
+    <div class="brand"><span class="logo">✦</span><div><b>Nova</b><small>Connect without limits</small></div></div>
+    <div id="authMessage" class="message"></div>
+    <div id="loginForm">
+      <h1>Welcome back</h1><p>Sign in to continue.</p>
+      <input id="loginUser" placeholder="Username" autocomplete="username">
+      <input id="loginPass" type="password" placeholder="Password" autocomplete="current-password">
+      <button id="loginBtn">Sign in</button>
+      <p class="switch">New to Nova? <a id="showRegister">Create account</a></p>
+    </div>
+    <div id="registerForm" hidden>
+      <h1>Create your account</h1><p>Join your friends on Nova.</p>
+      <input id="regName" placeholder="Display name">
+      <input id="regUser" placeholder="Username">
+      <input id="regPass" type="password" placeholder="Password (6+ characters)">
+      <button id="registerBtn">Create account</button>
+      <p class="switch">Already have an account? <a id="showLogin">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <aside class="sidebar">
+    <div class="side-top">
+      <div class="brand compact"><span class="logo">✦</span><b>Nova</b></div>
+      <button id="newChat" class="icon-btn" title="New chat">＋</button>
+    </div>
+    <div class="me" id="me"></div>
+    <div class="search"><input id="search" placeholder="Search people..."></div>
+    <div id="users" class="users"></div>
+    <div class="side-bottom"><button id="logout" class="ghost">Sign out</button></div>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-head">
+      <div>
+        <b id="chatName">Select a conversation</b>
+        <span id="chatStatus"></span>
+      </div>
+      <span class="platform" id="platform"></span>
+    </header>
+    <section id="messages" class="messages">
+      <div class="empty"><div class="empty-logo">✦</div><h2>Welcome to Nova</h2><p>Search for a person and start a real-time conversation.</p></div>
+    </section>
+    <div id="typing" class="typing"></div>
+    <form id="composer" class="composer">
+      <input id="messageInput" autocomplete="off" placeholder="Write a message..." disabled>
+      <button id="sendBtn" disabled>Send</button>
+    </form>
+  </main>
+</div>
+
+<script src="http://localhost:3000/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

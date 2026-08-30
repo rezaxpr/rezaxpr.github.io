@@ -1,0 +1,60 @@
+{
+  "name": "nova-messenger",
+  "version": "1.0.0",
+  "description": "Nova real-time desktop messenger for Windows and macOS",
+  "main": "desktop/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm:server\" \"npm:desktop\"",
+    "server": "node backend/server.js",
+    "desktop": "electron .",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build": "electron-builder",
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@google/genai": "^2.19.0",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.10.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^4.22.2",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.2.0",
+    "openai": "^7.8.0",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.nova.messenger",
+    "productName": "Nova",
+    "files": [
+      "desktop/**/*",
+      "frontend/**/*",
+      "backend/**/*",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "category": "public.app-category.social-networking"
+    }
+  }
+}
