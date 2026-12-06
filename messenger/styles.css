@@ -1,0 +1,734 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  background: #080b14;
+  color: #f6f7fb;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+
+/* =========================
+   AUTH
+========================= */
+
+.screen {
+  min-height: 100vh;
+
+  display: grid;
+
+  place-items: center;
+
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      #202b68 0,
+      #0d1225 35%,
+      #080b14 70%
+    );
+}
+
+.auth-card {
+  width: 420px;
+
+  padding: 34px;
+
+  border: 1px solid #29304a;
+
+  border-radius: 24px;
+
+  background: #101522ee;
+
+  box-shadow:
+    0 25px 90px #0008;
+}
+
+.brand {
+  display: flex;
+
+  gap: 12px;
+
+  align-items: center;
+
+  margin-bottom: 34px;
+}
+
+.brand b {
+  font-size: 25px;
+}
+
+.brand small {
+  display: block;
+
+  color: #858da6;
+
+  margin-top: 2px;
+}
+
+.logo,
+.empty-logo {
+  display: grid;
+
+  place-items: center;
+
+  width: 42px;
+
+  height: 42px;
+
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #6d7cff,
+      #a45cff
+    );
+
+  box-shadow:
+    0 8px 25px #6d7cff44;
+}
+
+.auth-card h1 {
+  margin: 0 0 7px;
+
+  font-size: 28px;
+}
+
+.auth-card p {
+  color: #8992aa;
+}
+
+.auth-card input {
+  display: block;
+
+  width: 100%;
+
+  margin: 12px 0;
+
+  padding: 14px 15px;
+
+  border-radius: 12px;
+
+  border: 1px solid #30374f;
+
+  background: #0b0f1b;
+
+  color: #fff;
+
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #7784ff;
+}
+
+.auth-card button {
+  width: 100%;
+
+  border: 0;
+
+  border-radius: 12px;
+
+  padding: 14px;
+
+  background: #7180ff;
+
+  color: #fff;
+
+  font-weight: 700;
+
+  margin-top: 8px;
+}
+
+.switch {
+  text-align: center;
+
+  font-size: 14px;
+
+  margin-top: 22px;
+}
+
+.switch a {
+  color: #91a0ff;
+
+  cursor: pointer;
+}
+
+.message {
+  min-height: 20px;
+
+  color: #ff8190;
+
+  font-size: 13px;
+
+  margin-bottom: 8px;
+}
+
+
+[hidden] {
+  display: none !important;
+}
+
+
+/* =========================
+   APP
+========================= */
+
+#app {
+  height: 100vh;
+
+  width: 100%;
+
+  display: flex;
+}
+
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+  width: 330px;
+
+  background: #0d111c;
+
+  border-right: 1px solid #252b3d;
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+.side-top {
+  padding: 20px;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+}
+
+.compact {
+  margin: 0;
+}
+
+.compact .logo {
+  width: 34px;
+
+  height: 34px;
+}
+
+.icon-btn,
+.ghost {
+  border: 0;
+
+  background: #1a2030;
+
+  color: #b9c0d5;
+
+  border-radius: 10px;
+
+  padding: 8px 11px;
+}
+
+.me {
+  margin: 0 16px 15px;
+
+  padding: 13px;
+
+  background: #151b2a;
+
+  border-radius: 13px;
+
+  color: #cbd1e2;
+}
+
+.search {
+  padding: 0 16px 14px;
+}
+
+.search input {
+  width: 100%;
+
+  padding: 12px;
+
+  border-radius: 11px;
+
+  border: 1px solid #293149;
+
+  background: #090d17;
+
+  color: white;
+
+  outline: 0;
+}
+
+.users {
+  overflow: auto;
+
+  padding: 0 9px;
+}
+
+.user {
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 12px;
+
+  border-radius: 12px;
+
+  cursor: pointer;
+}
+
+.user:hover,
+.user.active {
+  background: #1a2133;
+}
+
+.avatar {
+  width: 40px;
+
+  height: 40px;
+
+  border-radius: 50%;
+
+  display: grid;
+
+  place-items: center;
+
+  background: #293252;
+
+  color: #b9c4ff;
+
+  font-weight: 700;
+}
+
+.user-info {
+  min-width: 0;
+}
+
+.user-info b {
+  display: block;
+}
+
+.user-info span {
+  display: block;
+
+  color: #737d96;
+
+  font-size: 12px;
+
+  margin-top: 3px;
+}
+
+.dot {
+  width: 8px;
+
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: #596174;
+
+  margin-left: auto;
+}
+
+.dot.online {
+  background: #4ee08a;
+}
+
+.side-bottom {
+  margin-top: auto;
+
+  padding: 16px;
+}
+
+.ghost {
+  width: 100%;
+
+  background: transparent;
+
+  border: 1px solid #2a3146;
+}
+
+
+/* =========================
+   CHAT
+========================= */
+
+.chat {
+  flex: 1;
+
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+
+  background: #080b14;
+}
+
+.chat-head {
+  height: 78px;
+
+  border-bottom: 1px solid #252b3d;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 0 26px;
+}
+
+.chat-head b {
+  font-size: 17px;
+}
+
+.chat-head span {
+  display: block;
+
+  color: #7e879f;
+
+  font-size: 12px;
+
+  margin-top: 4px;
+}
+
+.platform {
+  color: #66708a !important;
+}
+
+
+/* =========================
+   MESSAGES
+========================= */
+
+.messages {
+  flex: 1;
+
+  overflow: auto;
+
+  padding: 28px;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+.bubble {
+  max-width: 65%;
+
+  padding: 11px 14px;
+
+  border-radius: 15px;
+
+  background: #171d2d;
+
+  color: #edf0f8;
+
+  align-self: flex-start;
+
+  word-break: break-word;
+}
+
+.bubble.mine {
+  align-self: flex-end;
+
+  background: #6877f4;
+}
+
+.bubble small {
+  display: block;
+
+  font-size: 10px;
+
+  opacity: .6;
+
+  margin-top: 5px;
+}
+
+
+/* =========================
+   VOICE MESSAGE
+========================= */
+
+.voice-message {
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 220px;
+}
+
+.voice-icon {
+  font-size: 22px;
+}
+
+.voice-message audio {
+  width: 220px;
+
+  height: 38px;
+}
+
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+  margin: auto;
+
+  text-align: center;
+
+  color: #8992aa;
+}
+
+.empty-logo {
+  margin: 0 auto 18px;
+}
+
+.empty h2 {
+  color: #fff;
+}
+
+
+/* =========================
+   COMPOSER
+========================= */
+
+.composer {
+  display: flex;
+
+  gap: 10px;
+
+  align-items: center;
+
+  padding: 18px 24px;
+
+  border-top: 1px solid #252b3d;
+
+  background: #080b14;
+}
+
+.composer input {
+  flex: 1;
+
+  min-width: 0;
+
+  padding: 14px;
+
+  border-radius: 13px;
+
+  border: 1px solid #2b3248;
+
+  background: #0d121e;
+
+  color: #fff;
+
+  outline: 0;
+}
+
+.composer input:focus {
+  border-color: #7180ff;
+}
+
+.composer button {
+  border: 0;
+
+  border-radius: 13px;
+
+  padding: 0 22px;
+
+  height: 46px;
+
+  background: #7180ff;
+
+  color: #fff;
+
+  font-weight: 700;
+}
+
+.composer button:disabled {
+  opacity: .4;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================
+   A SPEECH BUTTON
+========================= */
+
+#novaSpeechBtn {
+  width: 46px;
+
+  min-width: 46px;
+
+  height: 46px;
+
+  padding: 0;
+
+  border: 1px solid #303850;
+
+  border-radius: 12px;
+
+  background: #171d2d;
+
+  color: #9da9ff;
+
+  font-size: 18px;
+
+  font-weight: 800;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin: 0;
+
+  transition:
+    background .2s,
+    border .2s,
+    transform .15s;
+}
+
+#novaSpeechBtn:hover {
+  background: #222a40;
+
+  border-color: #7180ff;
+
+  color: white;
+
+  transform: translateY(-1px);
+}
+
+#novaSpeechBtn.recording {
+  background: #e74c5b;
+
+  border-color: #ff6977;
+
+  color: white;
+
+  animation: novaPulse 1s infinite;
+}
+
+#novaSpeechBtn:disabled {
+  opacity: .4;
+
+  cursor: not-allowed;
+
+  animation: none;
+}
+
+@keyframes novaPulse {
+
+  0% {
+    box-shadow:
+      0 0 0 0 #e74c5b66;
+  }
+
+  70% {
+    box-shadow:
+      0 0 0 10px #e74c5b00;
+  }
+
+  100% {
+    box-shadow:
+      0 0 0 0 #e74c5b00;
+  }
+}
+
+
+/* =========================
+   TYPING
+========================= */
+
+.typing {
+  height: 20px;
+
+  padding-left: 28px;
+
+  color: #768099;
+
+  font-size: 12px;
+}
+
+.typing:empty {
+  display: none;
+}
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+::-webkit-scrollbar {
+  width: 8px;
+
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272e42;
+
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #39425c;
+}
+
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 700px) {
+
+  .sidebar {
+    width: 260px;
+  }
+
+  .messages {
+    padding: 18px;
+  }
+
+  .composer {
+    padding: 12px;
+  }
+
+  .bubble {
+    max-width: 80%;
+  }
+
+  .voice-message audio {
+    width: 170px;
+  }
+}

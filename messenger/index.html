@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="auth" class="screen"></div>
+<div id="app" hidden>
+  <aside class="sidebar">
+    <div class="side-top">
+      <div class="brand compact"><span class="logo">ÃƒÂ¢Ã…â€œÃ‚Â¦</span><b>Nova</b></div>
+      <button id="newChat" class="icon-btn" title="New chat">ÃƒÂ¯Ã‚Â¼Ã¢â‚¬Â¹</button>
+    </div>
+    <div class="me" id="me"></div>
+    <div class="search"><input id="search" placeholder="Search people..."></div>
+    <div id="users" class="users"></div>
+    <div class="side-bottom"><button id="logout" class="ghost">Sign out</button></div>
+  </aside>
+
+  <main class="chat">
+    <header class="chat-head">
+      <div>
+        <b id="chatName">Select a conversation</b>
+        <span id="chatStatus"></span>
+      </div>
+      <span class="platform" id="platform"></span>
+    </header>
+    <section id="messages" class="messages">
+      <div class="empty"><div class="empty-logo">ÃƒÂ¢Ã…â€œÃ‚Â¦</div><h2>Welcome to Nova</h2><p>Search for a person and start a real-time conversation.</p></div>
+    </section>
+    <div id="typing" class="typing"></div>
+    <form id="composer" class="composer">
+      <input id="messageInput" autocomplete="off" placeholder="Write a message..." disabled>
+      <button id="sendBtn" disabled>Send</button>
+    </form>
+  </main>
+</div>
+
+<script src="https://desktop-sdv4b5n.tailecdbde.ts.net/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
