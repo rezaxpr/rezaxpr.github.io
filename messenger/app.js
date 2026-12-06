@@ -208,7 +208,7 @@ function buildAuthUI(){
         <div class="nova-auth-box">
 
             <div class="nova-auth-logo">
-                ÃƒÂ¢Ã…â€œÃ‚Â¦
+                &#10022;
             </div>
 
             <h1>Nova</h1>
@@ -632,7 +632,7 @@ function updateMyProfileUI(){
         "Nova User";
 
     $("me").textContent =
-        `${name} ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ${me.phone || ""}`;
+        `${name} &#8226; ${me.phone || ""}`;
 
 }
 
@@ -642,56 +642,57 @@ async function boot(){
     buildAuthUI();
 
     if(!token){
-
         $("auth").hidden = false;
-
         $("app").hidden = true;
-
         return;
-
     }
 
     try{
-
-        const data =
-            await api("/api/me");
+        const data = await api("/api/me");
 
         me = data.user;
 
         if(!me){
-            throw new Error(
-                "User information missing."
-            );
+            throw new Error("User information missing.");
         }
 
         showMessenger();
 
     }catch(error){
 
-        console.error(
-            "BOOT ERROR:",
-            error
-        );
+        console.error("BOOT ERROR:", error);
 
-        localStorage.removeItem(
-            "nova_token"
-        );
+        const message = String(error.message || "");
 
-        token = null;
+        const unauthorized =
+            /401|403|unauthorized|invalid token|jwt expired|token expired/i.test(message);
 
-        me = null;
+        if(unauthorized){
 
-        $("auth").hidden = false;
+            localStorage.removeItem("nova_token");
+            token = null;
+            me = null;
 
-        $("app").hidden = true;
+            $("auth").hidden = false;
+            $("app").hidden = true;
 
-        showMessage(
-            "Your session expired. Please login again.",
-            "error"
-        );
+            showMessage(
+                "Your session expired. Please login again.",
+                "error"
+            );
 
+        }else{
+
+            $("auth").hidden = false;
+            $("app").hidden = true;
+
+            showMessage(
+                "Connection to Nova server failed. Your login is saved. Check your internet and try again.",
+                "error"
+            );
+
+        }
     }
-
 }
 
 
@@ -791,7 +792,7 @@ function renderUsers(){
         >
 
             <div class="avatar nova-ai-avatar">
-                ÃƒÂ¢Ã…â€œÃ‚Â¦
+                &#10022;
             </div>
 
             <div class="user-info">
@@ -1052,7 +1053,7 @@ function renderAIMessages(){
         <div class="empty">
 
             <div class="empty-logo">
-                ÃƒÂ¢Ã…â€œÃ‚Â¦
+                &#10022;
             </div>
 
             <h2>Nova AI</h2>
@@ -1218,13 +1219,13 @@ function renderMessages(messages){
             <div class="empty">
 
                 <div class="empty-logo">
-                    ÃƒÂ¢Ã…â€œÃ‚Â¦
+                    &#10022;
                 </div>
 
                 <h2>No messages yet</h2>
 
                 <p>
-                    Say hello ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹
+                    Say hello &#128075;
                 </p>
 
             </div>
@@ -1374,7 +1375,7 @@ function addMessage(message){
             <div class="voice-message">
 
                 <span>
-                    ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â
+                    &#127897;
                 </span>
 
                 <audio
@@ -1837,7 +1838,7 @@ function setupSpeechButton(){
             );
 
             button.textContent =
-                "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â ";
+                "&#9209;";
 
         };
 
@@ -2005,7 +2006,7 @@ function setupVoiceButton(){
         "nova-voice-btn";
 
     button.textContent =
-        "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
+        "&#127908;";
 
     button.title =
         "Send voice message";
@@ -2092,7 +2093,7 @@ async function startVoiceRecording(){
             $("novaVoiceBtn");
 
         button.textContent =
-            "ÃƒÂ¢Ã‚ÂÃ‚Â¹ÃƒÂ¯Ã‚Â¸Ã‚Â";
+            "&#127897;";
 
         button.classList.add(
             "recording"
@@ -2231,7 +2232,7 @@ function cleanupVoiceRecordingState(){
     if(button){
 
         button.textContent =
-            "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
+            "&#127908;";
 
         button.classList.remove(
             "recording"
@@ -2326,7 +2327,7 @@ async function sendVoiceBlob(
             button.disabled = false;
 
             button.textContent =
-                "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
+                "&#127908;";
 
             button.classList.remove(
                 "recording"
@@ -2367,7 +2368,7 @@ function setupContactsButton(){
         "nova-contacts-btn";
 
     button.textContent =
-        "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¥ Contacts";
+        "&#128101; Contacts";
 
     button.addEventListener(
         "click",
@@ -2601,7 +2602,7 @@ function addNovaJumpButton(){
         "button";
 
     button.innerHTML = `
-        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â®
+        &#127918;
         <span>
             Nova Jump Game
         </span>
@@ -2652,18 +2653,18 @@ function openNovaJump(){
                         id="novaJumpBack"
                         type="button"
                     >
-                        ÃƒÂ¢Ã¢â‚¬Â Ã‚Â
+                        &#8592;
                     </button>
 
                     <div id="novaJumpTitle">
-                        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â® Nova Jump Game
+                        &#127918; Nova Jump Game
                     </div>
 
                 </div>
 
                 <iframe
                     id="novaJumpFrame"
-                    src="./nova-jump/index.html"
+                    src="./game/index.html"
                     title="Nova Jump Game"
                     allow="fullscreen; gamepad; autoplay"
                     allowfullscreen
@@ -2710,7 +2711,7 @@ function openNovaJump(){
     */
 
     frame.src =
-        "./nova-jump/index.html";
+        "./game/index.html";
 
 
     novaJumpOverlay.style.display =

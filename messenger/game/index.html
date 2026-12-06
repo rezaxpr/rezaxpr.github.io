@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nova Jump</title>
+
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23050816'/%3E%3Ccircle cx='410' cy='100' r='45' fill='%238df3ff' opacity='.2'/%3E%3Cpath d='M256 55 L300 205 L457 256 L300 307 L256 457 L212 307 L55 256 L212 205 Z' fill='%234de9ff'/%3E%3Cpath d='M256 120 L280 225 L390 256 L280 287 L256 392 L232 287 L122 256 L232 225 Z' fill='%239c4dff'/%3E%3Ccircle cx='256' cy='256' r='18' fill='white'/%3E%3C/svg%3E">
+
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23050816'/%3E%3Cpath d='M256 55 L300 205 L457 256 L300 307 L256 457 L212 307 L55 256 L212 205 Z' fill='%234de9ff'/%3E%3Cpath d='M256 120 L280 225 L390 256 L280 287 L256 392 L232 287 L122 256 L232 225 Z' fill='%239c4dff'/%3E%3Ccircle cx='256' cy='256' r='18' fill='white'/%3E%3C/svg%3E">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050816;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    touch-action: none;
+    user-select: none;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#hud {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    padding: 12px 18px;
+    color: white;
+    background: rgba(10,15,40,.65);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 35px rgba(0,0,0,.25);
+}
+
+#score {
+    font-size: 22px;
+    font-weight: 800;
+}
+
+#best {
+    margin-top: 3px;
+    font-size: 13px;
+    opacity: .65;
+}
+
+#fuelWrap {
+    margin-top: 10px;
+    width: 150px;
+}
+
+.fuelLabel {
+    font-size: 10px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    opacity: .8;
+}
+
+#fuelBar {
+    width: 150px;
+    height: 9px;
+    background: rgba(255,255,255,.12);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#fuel {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,#4de9ff,#9c4dff);
+    border-radius: 6px;
+}
+
+#title {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    z-index: 10;
+    text-shadow:
+        0 0 10px #58dfff,
+        0 0 25px #744cff;
+}
+
+#gameOver {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2,5,20,.7);
+    backdrop-filter: blur(8px);
+    z-index: 30;
+}
+
+.panel {
+    width: min(90vw,420px);
+    padding: 35px;
+    text-align: center;
+    color: white;
+    background: linear-gradient(
+        145deg,
+        rgba(35,45,100,.95),
+        rgba(8,12,35,.96)
+    );
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+}
+
+.panel h1 {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+#finalScore {
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.panel p {
+    margin: 10px 0 25px;
+    opacity: .7;
+}
+
+button {
+    border: 0;
+    padding: 14px 30px;
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    color: white;
+    background: linear-gradient(135deg,#5c7cff,#9c4dff);
+    box-shadow: 0 10px 30px rgba(90,90,255,.35);
+}
+
+#mobileControls {
+    position: fixed;
+    bottom: 25px;
+    left: 0;
+    right: 0;
+    display: none;
+    justify-content: space-between;
+    padding: 0 25px;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.control,
+#jetpackBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border-radius: 50%;
+    user-select: none;
+    pointer-events: auto;
+    backdrop-filter: blur(10px);
+}
+
+.control {
+    width: 80px;
+    height: 80px;
+    font-size: 32px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.18);
+}
+
+#jetpackBtn {
+    position: fixed;
+    right: 25px;
+    bottom: 125px;
+    width: 75px;
+    height: 75px;
+    font-size: 31px;
+    background: rgba(255,120,50,.18);
+    border: 1px solid rgba(255,170,100,.35);
+    z-index: 20;
+}
+
+#jetpackBtn.active {
+    background: rgba(255,90,20,.45);
+    box-shadow: 0 0 25px rgba(255,100,30,.7);
+}
+
+@media(max-width:800px) {
+
+    #mobileControls {
+        display: flex;
+    }
+
+    #title {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="title">NOVA JUMP</div>
+
+<div id="hud">
+
+    <div id="score">SCORE: 0</div>
+
+    <div id="best">BEST: 0</div>
+
+    <div id="fuelWrap">
+
+        <div class="fuelLabel">
+            JETPACK FUEL
+        </div>
+
+        <div id="fuelBar">
+            <div id="fuel"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<div id="mobileControls">
+
+    <div class="control" id="leftBtn">
+        ◀
+    </div>
+
+    <div class="control" id="rightBtn">
+        ▶
+    </div>
+
+</div>
+
+<div id="jetpackBtn">
+    🚀
+</div>
+
+<div id="gameOver">
+
+    <div class="panel">
+
+        <h1>GAME OVER</h1>
+
+        <div id="finalScore">
+            SCORE: 0
+        </div>
+
+        <p>
+            Jump higher with the Nova Jetpack!
+        </p>
+
+        <button id="restart">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   CANVAS
+========================================================= */
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let W = innerWidth;
+let H = innerHeight;
+let dpr = devicePixelRatio || 1;
+
+function resize() {
+
+    W = innerWidth;
+    H = innerHeight;
+    dpr = devicePixelRatio || 1;
+
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    canvas.style.width = W + "px";
+    canvas.style.height = H + "px";
+
+    ctx.setTransform(
+        dpr,
+        0,
+        0,
+        dpr,
+        0,
+        0
+    );
+}
+
+addEventListener("resize", resize);
+
+resize();
+
+
+/* =========================================================
+   PLAYER
+========================================================= */
+
+const playerSVG = `
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="70"
+     height="85"
+     viewBox="0 0 70 85">
+
+<defs>
+
+<filter id="glow">
+
+<feGaussianBlur
+    stdDeviation="3"
+    result="blur"/>
+
+<feMerge>
+
+<feMergeNode in="blur"/>
+<feMergeNode in="SourceGraphic"/>
+
+</feMerge>
+
+</filter>
+
+<linearGradient
+    id="suit"
+    x1="0"
+    y1="0"
+    x2="1"
+    y2="1">
+
+<stop
+    offset="0"
+    stop-color="#fff"/>
+
+<stop
+    offset="1"
+    stop-color="#b8c7ff"/>
+
+</linearGradient>
+
+<linearGradient
+    id="glass"
+    x1="0"
+    y1="0"
+    x2="1"
+    y2="1">
+
+<stop
+    offset="0"
+    stop-color="#8df3ff"/>
+
+<stop
+    offset=".5"
+    stop-color="#3279ff"/>
+
+<stop
+    offset="1"
+    stop-color="#182b88"/>
+
+</linearGradient>
+
+</defs>
+
+<rect
+    x="8"
+    y="39"
+    width="14"
+    height="27"
+    rx="6"
+    fill="#39445c"
+    stroke="#111827"
+    stroke-width="3"/>
+
+<rect
+    x="22"
+    y="38"
+    width="28"
+    height="32"
+    rx="11"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"/>
+
+<circle
+    cx="36"
+    cy="25"
+    r="19"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"/>
+
+<ellipse
+    cx="37"
+    cy="24"
+    rx="13"
+    ry="11"
+    fill="url(#glass)"
+    stroke="#111827"
+    stroke-width="2"/>
+
+<ellipse
+    cx="32"
+    cy="20"
+    rx="4"
+    ry="2"
+    fill="white"
+    opacity=".75"/>
+
+<circle
+    cx="33"
+    cy="25"
+    r="2"
+    fill="#111827"/>
+
+<circle
+    cx="42"
+    cy="25"
+    r="2"
+    fill="#111827"/>
+
+<rect
+    x="13"
+    y="43"
+    width="13"
+    height="8"
+    rx="4"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"
+    transform="rotate(-25 20 47)"/>
+
+<rect
+    x="45"
+    y="43"
+    width="13"
+    height="8"
+    rx="4"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"
+    transform="rotate(25 51 47)"/>
+
+<rect
+    x="23"
+    y="57"
+    width="26"
+    height="6"
+    rx="3"
+    fill="#56627a"/>
+
+<circle
+    cx="36"
+    cy="60"
+    r="2.5"
+    fill="#58f5ff"
+    filter="url(#glow)"/>
+
+<rect
+    x="24"
+    y="66"
+    width="9"
+    height="15"
+    rx="4"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"/>
+
+<rect
+    x="40"
+    y="66"
+    width="9"
+    height="15"
+    rx="4"
+    fill="url(#suit)"
+    stroke="#111827"
+    stroke-width="3"/>
+
+<ellipse
+    cx="28"
+    cy="81"
+    rx="8"
+    ry="4"
+    fill="#28334a"
+    stroke="#111827"
+    stroke-width="2"/>
+
+<ellipse
+    cx="45"
+    cy="81"
+    rx="8"
+    ry="4"
+    fill="#28334a"
+    stroke="#111827"
+    stroke-width="2"/>
+
+<circle
+    cx="13"
+    cy="46"
+    r="3"
+    fill="#57f3ff"
+    filter="url(#glow)"/>
+
+<circle
+    cx="17"
+    cy="57"
+    r="3"
+    fill="#8b5cff"
+    filter="url(#glow)"/>
+
+</svg>
+`;
+
+const playerImage = new Image();
+
+playerImage.src =
+    "data:image/svg+xml;charset=utf-8," +
+    encodeURIComponent(playerSVG);
+
+
+const player = {
+
+    x: 0,
+    y: 0,
+
+    width: 58,
+    height: 70,
+
+    vx: 0,
+    vy: 0,
+
+    speed: .65,
+    maxSpeed: 7,
+
+    jumpPower: -14,
+
+    rotation: 0
+
+};
+
+
+/* =========================================================
+   JETPACK
+========================================================= */
+
+const jetpack = {
+
+    active: false,
+
+    fuel: 100,
+
+    maxFuel: 100,
+
+    drain: .9,
+
+    recharge: .25,
+
+    power: 1.15
+
+};
+
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+
+const keys = {
+
+    left: false,
+    right: false,
+    jetpack: false,
+    down: false
+
+};
+
+
+/* =========================================================
+   KEYBOARD
+   W = JETPACK
+   A = LEFT
+   S = FAST FALL
+   D = RIGHT
+
+   Arrow keys also supported.
+   Space = JETPACK
+========================================================= */
+
+function setKeyboardKey(key, value) {
+
+    switch (key.toLowerCase()) {
+
+        case "a":
+        case "arrowleft":
+
+            keys.left = value;
+
+            break;
+
+
+        case "d":
+        case "arrowright":
+
+            keys.right = value;
+
+            break;
+
+
+        case "w":
+        case "arrowup":
+        case " ":
+
+            keys.jetpack = value;
+
+            break;
+
+
+        case "s":
+        case "arrowdown":
+
+            keys.down = value;
+
+            break;
+
+    }
+
+}
+
+
+/* KEY DOWN */
+
+window.addEventListener(
+    "keydown",
+    function(e) {
+
+        setKeyboardKey(e.key, true);
+
+
+        if (
+
+            e.key === "a" ||
+            e.key === "A" ||
+
+            e.key === "d" ||
+            e.key === "D" ||
+
+            e.key === "w" ||
+            e.key === "W" ||
+
+            e.key === "s" ||
+            e.key === "S" ||
+
+            e.key === "ArrowLeft" ||
+            e.key === "ArrowRight" ||
+
+            e.key === "ArrowUp" ||
+            e.key === "ArrowDown" ||
+
+            e.key === " "
+
+        ) {
+
+            e.preventDefault();
+
+        }
+
+
+        if (
+
+            e.key === "Enter" &&
+            gameOver
+
+        ) {
+
+            restartGame();
+
+        }
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/* KEY UP */
+
+window.addEventListener(
+    "keyup",
+    function(e) {
+
+        setKeyboardKey(e.key, false);
+
+
+        if (
+
+            e.key === "a" ||
+            e.key === "A" ||
+
+            e.key === "d" ||
+            e.key === "D" ||
+
+            e.key === "w" ||
+            e.key === "W" ||
+
+            e.key === "s" ||
+            e.key === "S" ||
+
+            e.key === "ArrowLeft" ||
+            e.key === "ArrowRight" ||
+
+            e.key === "ArrowUp" ||
+            e.key === "ArrowDown" ||
+
+            e.key === " "
+
+        ) {
+
+            e.preventDefault();
+
+        }
+
+    },
+    {
+        passive: false
+    }
+);
+
+
+/* =========================================================
+   PREVENT STUCK KEYS
+========================================================= */
+
+window.addEventListener(
+    "blur",
+    function() {
+
+        keys.left = false;
+        keys.right = false;
+        keys.jetpack = false;
+        keys.down = false;
+
+    }
+);
+
+
+/* =========================================================
+   MOBILE CONTROLS
+========================================================= */
+
+function holdButton(el, key) {
+
+    el.addEventListener(
+        "pointerdown",
+        function(e) {
+
+            e.preventDefault();
+
+            keys[key] = true;
+
+            el.classList.add("active");
+
+        }
+    );
+
+
+    function release() {
+
+        keys[key] = false;
+
+        el.classList.remove("active");
+
+    }
+
+
+    el.addEventListener(
+        "pointerup",
+        release
+    );
+
+    el.addEventListener(
+        "pointercancel",
+        release
+    );
+
+    el.addEventListener(
+        "pointerleave",
+        release
+    );
+
+}
+
+
+holdButton(
+    document.getElementById("leftBtn"),
+    "left"
+);
+
+
+holdButton(
+    document.getElementById("rightBtn"),
+    "right"
+);
+
+
+holdButton(
+    document.getElementById("jetpackBtn"),
+    "jetpack"
+);
+
+
+/* =========================================================
+   STARS
+========================================================= */
+
+let stars = [];
+
+function createStars() {
+
+    stars = [];
+
+    for (
+        let i = 0;
+        i < 180;
+        i++
+    ) {
+
+        stars.push({
+
+            x: Math.random() * W,
+
+            y: Math.random() * H * 4,
+
+            size: Math.random() * 2 + .5,
+
+            speed: Math.random() * .5 + .1,
+
+            alpha: Math.random() * .7 + .2
+
+        });
+
+    }
+
+}
+
+createStars();
+
+
+/* =========================================================
+   PLATFORMS
+========================================================= */
+
+let platforms = [];
+
+function createPlatform(
+    x,
+    y,
+    width = 95,
+    moving = false
+) {
+
+    return {
+
+        x,
+        y,
+
+        width,
+
+        height: 13,
+
+        moving,
+
+        direction:
+            Math.random() > .5
+                ? 1
+                : -1,
+
+        speed:
+            Math.random() * 1.2 + .5
+
+    };
+
+}
+
+
+function createPlatforms() {
+
+    platforms = [];
+
+    let y = H - 100;
+
+
+    platforms.push(
+        createPlatform(
+            W / 2 - 60,
+            y,
+            120,
+            false
+        )
+    );
+
+
+    for (
+        let i = 0;
+        i < 35;
+        i++
+    ) {
+
+        y -=
+            75 +
+            Math.random() * 45;
+
+
+        const width =
+            75 +
+            Math.random() * 55;
+
+
+        const x =
+            Math.random() *
+            (W - width);
+
+
+        const moving =
+            i > 4 &&
+            Math.random() < .22;
+
+
+        platforms.push(
+            createPlatform(
+                x,
+                y,
+                width,
+                moving
+            )
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   PARTICLES
+========================================================= */
+
+let particles = [];
+
+function spawnParticles(
+    x,
+    y,
+    amount = 8,
+    jet = false
+) {
+
+    for (
+        let i = 0;
+        i < amount;
+        i++
+    ) {
+
+        particles.push({
+
+            x,
+            y,
+
+            vx:
+                (Math.random() - .5) * 5,
+
+            vy:
+                Math.random() * 3 + 1,
+
+            size:
+                Math.random() * 3 + 1,
+
+            life: 1,
+
+            jet
+
+        });
+
+    }
+
+}
+
+
+function updateParticles(dt) {
+
+    for (
+        let i = particles.length - 1;
+        i >= 0;
+        i--
+    ) {
+
+        const p = particles[i];
+
+
+        p.x +=
+            p.vx * dt;
+
+
+        p.y +=
+            p.vy * dt;
+
+
+        p.vy +=
+            .08 * dt;
+
+
+        p.life -=
+            .025 * dt;
+
+
+        if (
+            p.life <= 0
+        ) {
+
+            particles.splice(
+                i,
+                1
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   CAMERA
+========================================================= */
+
+let cameraY = 0;
+
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
+
+function drawBackground() {
+
+    const g =
+        ctx.createLinearGradient(
+            0,
+            0,
+            0,
+            H
+        );
+
+
+    g.addColorStop(
+        0,
+        "#050816"
+    );
+
+    g.addColorStop(
+        .5,
+        "#10194a"
+    );
+
+    g.addColorStop(
+        1,
+        "#271047"
+    );
+
+
+    ctx.fillStyle = g;
+
+    ctx.fillRect(
+        0,
+        0,
+        W,
+        H
+    );
+
+
+    for (
+        const s of stars
+    ) {
+
+        let y =
+            (s.y - cameraY * s.speed * .25)
+            % (H * 4);
+
+
+        if (y < 0) {
+
+            y += H * 4;
+
+        }
+
+
+        if (y > H) {
+
+            continue;
+
+        }
+
+
+        ctx.globalAlpha =
+            s.alpha;
+
+
+        ctx.fillStyle =
+            "#fff";
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+            s.x,
+            y,
+            s.size,
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fill();
+
+    }
+
+
+    ctx.globalAlpha = 1;
+
+
+    const moonX =
+        W - 100;
+
+
+    const moonY =
+        100 - cameraY * .05;
+
+
+    const mg =
+        ctx.createRadialGradient(
+            moonX,
+            moonY,
+            5,
+            moonX,
+            moonY,
+            70
+        );
+
+
+    mg.addColorStop(
+        0,
+        "rgba(180,220,255,.8)"
+    );
+
+
+    mg.addColorStop(
+        1,
+        "rgba(100,130,255,0)"
+    );
+
+
+    ctx.fillStyle = mg;
+
+
+    ctx.beginPath();
+
+
+    ctx.arc(
+        moonX,
+        moonY,
+        70,
+        0,
+        Math.PI * 2
+    );
+
+
+    ctx.fill();
+
+}
+
+
+/* =========================================================
+   ROUND RECT
+========================================================= */
+
+function roundRect(
+    x,
+    y,
+    w,
+    h,
+    r
+) {
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+        x + r,
+        y
+    );
+
+    ctx.lineTo(
+        x + w - r,
+        y
+    );
+
+    ctx.quadraticCurveTo(
+        x + w,
+        y,
+        x + w,
+        y + r
+    );
+
+    ctx.lineTo(
+        x + w,
+        y + h - r
+    );
+
+    ctx.quadraticCurveTo(
+        x + w,
+        y + h,
+        x + w - r,
+        y + h
+    );
+
+    ctx.lineTo(
+        x + r,
+        y + h
+    );
+
+    ctx.quadraticCurveTo(
+        x,
+        y + h,
+        x,
+        y + h - r
+    );
+
+    ctx.lineTo(
+        x,
+        y + r
+    );
+
+    ctx.quadraticCurveTo(
+        x,
+        y,
+        x + r,
+        y
+    );
+
+    ctx.closePath();
+
+}
+
+
+/* =========================================================
+   PLATFORM DRAW
+========================================================= */
+
+function drawPlatform(p) {
+
+    const sy =
+        p.y - cameraY;
+
+
+    if (
+        sy < -50 ||
+        sy > H + 50
+    ) {
+
+        return;
+
+    }
+
+
+    ctx.save();
+
+
+    ctx.shadowBlur = 18;
+
+
+    ctx.shadowColor =
+        p.moving
+            ? "#b45cff"
+            : "#4de9ff";
+
+
+    const g =
+        ctx.createLinearGradient(
+            p.x,
+            sy,
+            p.x + p.width,
+            sy
+        );
+
+
+    g.addColorStop(
+        0,
+        p.moving
+            ? "#8d4cff"
+            : "#35d9ff"
+    );
+
+
+    g.addColorStop(
+        1,
+        p.moving
+            ? "#d879ff"
+            : "#6d7cff"
+    );
+
+
+    ctx.fillStyle = g;
+
+
+    roundRect(
+        p.x,
+        sy,
+        p.width,
+        p.height,
+        7
+    );
+
+
+    ctx.fill();
+
+
+    ctx.shadowBlur = 0;
+
+
+    ctx.fillStyle =
+        "rgba(255,255,255,.6)";
+
+
+    roundRect(
+        p.x + 5,
+        sy + 2,
+        p.width - 10,
+        3,
+        2
+    );
+
+
+    ctx.fill();
+
+
+    ctx.restore();
+
+}
+
+
+/* =========================================================
+   PARTICLE DRAW
+========================================================= */
+
+function drawParticles() {
+
+    for (
+        const p of particles
+    ) {
+
+        ctx.save();
+
+
+        ctx.globalAlpha =
+            p.life;
+
+
+        ctx.fillStyle =
+            p.jet
+                ? "#ff9b3d"
+                : "#8df3ff";
+
+
+        ctx.shadowBlur =
+            p.jet
+                ? 12
+                : 4;
+
+
+        ctx.shadowColor =
+            ctx.fillStyle;
+
+
+        ctx.beginPath();
+
+
+        ctx.arc(
+            p.x,
+            p.y - cameraY,
+            p.size,
+            0,
+            Math.PI * 2
+        );
+
+
+        ctx.fill();
+
+
+        ctx.restore();
+
+    }
+
+}
+
+
+/* =========================================================
+   PLAYER DRAW
+========================================================= */
+
+function drawPlayer() {
+
+    if (
+        !playerImage.complete
+    ) {
+
+        return;
+
+    }
+
+
+    const x =
+        player.x;
+
+
+    const y =
+        player.y - cameraY;
+
+
+    ctx.save();
+
+
+    ctx.translate(
+        x + player.width / 2,
+        y + player.height / 2
+    );
+
+
+    ctx.rotate(
+        player.rotation
+    );
+
+
+    /* JETPACK FLAME */
+
+    if (
+        jetpack.active
+    ) {
+
+        const l =
+            25 +
+            Math.random() * 22;
+
+
+        const r =
+            25 +
+            Math.random() * 22;
+
+
+        const g =
+            ctx.createLinearGradient(
+                0,
+                24,
+                0,
+                60
+            );
+
+
+        g.addColorStop(
+            0,
+            "#fff"
+        );
+
+
+        g.addColorStop(
+            .2,
+            "#7df9ff"
+        );
+
+
+        g.addColorStop(
+            .55,
+            "#5b6cff"
+        );
+
+
+        g.addColorStop(
+            1,
+            "rgba(100,50,255,0)"
+        );
+
+
+        ctx.fillStyle = g;
+
+
+        ctx.shadowBlur = 22;
+
+
+        ctx.shadowColor =
+            "#5deaff";
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            -17,
+            24
+        );
+
+        ctx.lineTo(
+            -7,
+            24
+        );
+
+        ctx.lineTo(
+            -12,
+            24 + l
+        );
+
+        ctx.closePath();
+
+        ctx.fill();
+
+
+        ctx.beginPath();
+
+        ctx.moveTo(
+            7,
+            24
+        );
+
+        ctx.lineTo(
+            17,
+            24
+        );
+
+        ctx.lineTo(
+            12,
+            24 + r
+        );
+
+        ctx.closePath();
+
+        ctx.fill();
+
+    }
+
+
+    ctx.shadowBlur = 25;
+
+
+    ctx.shadowColor =
+        "rgba(80,200,255,.75)";
+
+
+    ctx.drawImage(
+        playerImage,
+        -player.width / 2,
+        -player.height / 2,
+        player.width,
+        player.height
+    );
+
+
+    ctx.restore();
+
+}
+
+
+/* =========================================================
+   GAME VARIABLES
+========================================================= */
+
+let score = 0;
+
+let bestScore =
+    Number(
+        localStorage.getItem(
+            "novaJumpBest"
+        )
+    ) || 0;
+
+
+let gameRunning = true;
+
+let gameOver = false;
+
+let lastTime = 0;
+
+
+/* =========================================================
+   PLAYER UPDATE
+========================================================= */
+
+function updatePlayer(dt) {
+
+
+    /* LEFT */
+
+    if (
+        keys.left
+    ) {
+
+        player.vx -=
+            player.speed * dt;
+
+    }
+
+
+    /* RIGHT */
+
+    if (
+        keys.right
+    ) {
+
+        player.vx +=
+            player.speed * dt;
+
+    }
+
+
+    /* FRICTION */
+
+    if (
+        !keys.left &&
+        !keys.right
+    ) {
+
+        player.vx *=
+            Math.pow(
+                .82,
+                dt
+            );
+
+    }
+
+
+    /* SPEED LIMIT */
+
+    player.vx =
+        Math.max(
+            -player.maxSpeed,
+            Math.min(
+                player.maxSpeed,
+                player.vx
+            )
+        );
+
+
+    /* MOVE */
+
+    player.x +=
+        player.vx * dt;
+
+
+    /* WRAP SCREEN */
+
+    if (
+        player.x > W
+    ) {
+
+        player.x =
+            -player.width;
+
+    }
+
+
+    if (
+        player.x + player.width < 0
+    ) {
+
+        player.x = W;
+
+    }
+
+
+    /* =====================================================
+       JETPACK
+    ===================================================== */
+
+    if (
+        keys.jetpack &&
+        jetpack.fuel > 0
+    ) {
+
+        jetpack.active = true;
+
+
+        jetpack.fuel -=
+            jetpack.drain * dt;
+
+
+        if (
+            jetpack.fuel <= 0
+        ) {
+
+            jetpack.fuel = 0;
+
+            jetpack.active = false;
+
+        }
+
+        else {
+
+            player.vy -=
+                jetpack.power * dt;
+
+
+            player.vy =
+                Math.max(
+                    player.vy,
+                    -17
+                );
+
+
+            if (
+                Math.random() < .8
+            ) {
+
+                spawnParticles(
+                    player.x +
+                        player.width * .35,
+
+                    player.y +
+                        player.height - 3,
+
+                    2,
+
+                    true
+                );
+
+            }
+
+        }
+
+    }
+
+    else {
+
+        jetpack.active = false;
+
+    }
+
+
+    /* RECHARGE */
+
+    if (
+        !keys.jetpack
+    ) {
+
+        jetpack.fuel +=
+            jetpack.recharge * dt;
+
+    }
+
+
+    /* FUEL LIMIT */
+
+    jetpack.fuel =
+        Math.max(
+            0,
+            Math.min(
+                jetpack.maxFuel,
+                jetpack.fuel
+            )
+        );
+
+
+    /* =====================================================
+       GRAVITY
+    ===================================================== */
+
+    player.vy +=
+        .58 * dt;
+
+
+    /* =====================================================
+       S = FAST FALL
+    ===================================================== */
+
+    if (
+        keys.down
+    ) {
+
+        player.vy +=
+            1.15 * dt;
+
+    }
+
+
+    /* FALL SPEED */
+
+    player.vy =
+        Math.min(
+            player.vy,
+            18
+        );
+
+
+    /* MOVE VERTICAL */
+
+    player.y +=
+        player.vy * dt;
+
+
+    /* ROTATION */
+
+    player.rotation =
+        player.vx * .025;
+
+
+    /* =====================================================
+       PLATFORM COLLISION
+    ===================================================== */
+
+    if (
+        player.vy > 0
+    ) {
+
+        for (
+            const p of platforms
+        ) {
+
+            const bottom =
+                player.y +
+                player.height;
+
+
+            const previousBottom =
+                bottom -
+                player.vy * dt;
+
+
+            const horizontal =
+                player.x +
+                    player.width >
+                    p.x &&
+
+                player.x <
+                    p.x +
+                    p.width;
+
+
+            const vertical =
+                previousBottom <= p.y &&
+                bottom >= p.y;
+
+
+            if (
+                horizontal &&
+                vertical
+            ) {
+
+                player.y =
+                    p.y -
+                    player.height;
+
+
+                player.vy =
+                    player.jumpPower;
+
+
+                spawnParticles(
+                    player.x +
+                        player.width / 2,
+
+                    p.y,
+
+                    10,
+
+                    false
+                );
+
+
+                break;
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CAMERA
+    ===================================================== */
+
+    const target =
+        H * .38;
+
+
+    const playerScreenY =
+        player.y -
+        cameraY;
+
+
+    if (
+        playerScreenY < target
+    ) {
+
+        cameraY -=
+            target -
+            playerScreenY;
+
+    }
+
+
+    /* =====================================================
+       SCORE
+    ===================================================== */
+
+    const heightScore =
+        Math.max(
+            0,
+            Math.floor(
+                (-cameraY) / 10
+            )
+        );
+
+
+    if (
+        heightScore > score
+    ) {
+
+        score =
+            heightScore;
+
+    }
+
+
+    /* =====================================================
+       GAME OVER
+    ===================================================== */
+
+    if (
+        player.y -
+            cameraY >
+            H + 150
+    ) {
+
+        endGame();
+
+    }
+
+}
+
+
+/* =========================================================
+   PLATFORM UPDATE
+========================================================= */
+
+function updatePlatforms(dt) {
+
+    for (
+        const p of platforms
+    ) {
+
+        if (
+            p.moving
+        ) {
+
+            p.x +=
+                p.direction *
+                p.speed *
+                dt;
+
+
+            if (
+                p.x <= 0 ||
+                p.x + p.width >= W
+            ) {
+
+                p.direction *= -1;
+
+            }
+
+        }
+
+    }
+
+
+    const highest =
+        Math.min(
+            ...platforms.map(
+                p => p.y
+            )
+        );
+
+
+    if (
+        highest -
+            cameraY >
+            -300
+    ) {
+
+        for (
+            let i = 0;
+            i < 6;
+            i++
+        ) {
+
+            const last =
+                Math.min(
+                    ...platforms.map(
+                        p => p.y
+                    )
+                );
+
+
+            const y =
+                last -
+                (
+                    75 +
+                    Math.random() * 50
+                );
+
+
+            const width =
+                Math.max(
+                    65,
+                    105 -
+                    score * .01
+                );
+
+
+            const x =
+                Math.random() *
+                (W - width);
+
+
+            const moving =
+                score > 300 &&
+                Math.random() < .28;
+
+
+            platforms.push(
+                createPlatform(
+                    x,
+                    y,
+                    width,
+                    moving
+                )
+            );
+
+        }
+
+    }
+
+
+    platforms =
+        platforms.filter(
+            p =>
+                p.y -
+                cameraY <
+                H + 200
+        );
+
+}
+
+
+/* =========================================================
+   END GAME
+========================================================= */
+
+function endGame() {
+
+    if (
+        gameOver
+    ) {
+
+        return;
+
+    }
+
+
+    gameOver = true;
+
+    gameRunning = false;
+
+
+    if (
+        score > bestScore
+    ) {
+
+        bestScore =
+            score;
+
+
+        localStorage.setItem(
+            "novaJumpBest",
+            bestScore
+        );
+
+    }
+
+
+    document.getElementById(
+        "finalScore"
+    ).textContent =
+        "SCORE: " +
+        score;
+
+
+    document.getElementById(
+        "gameOver"
+    ).style.display =
+        "flex";
+
+}
+
+
+/* =========================================================
+   RESTART
+========================================================= */
+
+function restartGame() {
+
+    score = 0;
+
+    gameOver = false;
+
+    gameRunning = true;
+
+    particles = [];
+
+    cameraY = 0;
+
+    lastTime = 0;
+
+    keys.left = false;
+    keys.right = false;
+    keys.jetpack = false;
+    keys.down = false;
+
+    createPlatforms();
+
+    resetPlayer();
+
+
+    document.getElementById(
+        "gameOver"
+    ).style.display =
+        "none";
+
+}
+
+
+/* =========================================================
+   RESET PLAYER
+========================================================= */
+
+function resetPlayer() {
+
+    player.x =
+        W / 2 -
+        player.width / 2;
+
+
+    player.y =
+        H - 180;
+
+
+    player.vx = 0;
+
+
+    player.vy =
+        player.jumpPower;
+
+
+    player.rotation = 0;
+
+
+    jetpack.fuel =
+        jetpack.maxFuel;
+
+
+    jetpack.active = false;
+
+}
+
+
+/* =========================================================
+   HUD
+========================================================= */
+
+function updateHUD() {
+
+    document.getElementById(
+        "score"
+    ).textContent =
+        "SCORE: " +
+        score;
+
+
+    document.getElementById(
+        "best"
+    ).textContent =
+        "BEST: " +
+        bestScore;
+
+
+    document.getElementById(
+        "fuel"
+    ).style.width =
+        jetpack.fuel +
+        "%";
+
+}
+
+
+/* =========================================================
+   DRAW
+========================================================= */
+
+function draw() {
+
+    drawBackground();
+
+
+    for (
+        const p of platforms
+    ) {
+
+        drawPlatform(p);
+
+    }
+
+
+    drawParticles();
+
+    drawPlayer();
+
+    updateHUD();
+
+}
+
+
+/* =========================================================
+   GAME LOOP
+========================================================= */
+
+function gameLoop(time) {
+
+    if (
+        !lastTime
+    ) {
+
+        lastTime = time;
+
+    }
+
+
+    let dt =
+        (time - lastTime) /
+        16.666;
+
+
+    lastTime = time;
+
+
+    dt =
+        Math.min(
+            dt,
+            2
+        );
+
+
+    if (
+        gameRunning
+    ) {
+
+        updatePlayer(dt);
+
+        updatePlatforms(dt);
+
+        updateParticles(dt);
+
+    }
+
+
+    draw();
+
+
+    requestAnimationFrame(
+        gameLoop
+    );
+
+}
+
+
+/* =========================================================
+   START
+========================================================= */
+
+document.getElementById(
+    "restart"
+).addEventListener(
+    "click",
+    restartGame
+);
+
+
+createPlatforms();
+
+resetPlayer();
+
+updateHUD();
+
+
+requestAnimationFrame(
+    gameLoop
+);
+
+</script>
+
+</body>
+</html>
+);
+
+</script>
+
+</body>
+</html>
