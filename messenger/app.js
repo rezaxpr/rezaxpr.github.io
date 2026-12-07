@@ -632,7 +632,7 @@ function updateMyProfileUI(){
         "Nova User";
 
     $("me").textContent =
-        `${name} &#8226; ${me.phone || ""}`;
+        `${name} - ${me.phone || ""}`;
 
 }
 
@@ -2006,7 +2006,7 @@ function setupVoiceButton(){
         "nova-voice-btn";
 
     button.textContent =
-        "&#127908;";
+        "";
 
     button.title =
         "Send voice message";
@@ -2232,7 +2232,7 @@ function cleanupVoiceRecordingState(){
     if(button){
 
         button.textContent =
-            "&#127908;";
+            "";
 
         button.classList.remove(
             "recording"
@@ -2243,102 +2243,65 @@ function cleanupVoiceRecordingState(){
 }
 
 
-async function sendVoiceBlob(
-    blob,
-    mimeType
-){
+async function sendVoiceBlob(blob, mimeType){
 
-    if(
-        !selected ||
-        selected.id === "nova-ai"
-    ){
+    if(!selected || selected.id === "nova-ai"){
         return;
     }
 
-    let extension =
-        "webm";
-
-    if(mimeType.includes("ogg")){
-        extension = "ogg";
-    }
-
-    if(mimeType.includes("mp4")){
-        extension = "m4a";
-    }
-
-    const file =
-        new File(
-            [blob],
-            `nova-voice-${Date.now()}.${extension}`,
-            {
-                type:mimeType
-            }
-        );
-
-    const formData =
-        new FormData();
-
-    formData.append(
-        "audio",
-        file
-    );
-
-    formData.append(
-        "receiverId",
-        String(selected.id)
-    );
-
     try{
 
-        const data =
-            await api(
-                "/api/voice",
-                {
-                    method:"POST",
-                    body:formData
-                }
-            );
+        const reader = new FileReader();
+
+        const result = await new Promise((resolve, reject) => {
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Could not read voice audio"));
+            reader.readAsDataURL(blob);
+        });
+
+        const base64 = String(result).split(",")[1];
+
+        if(!base64){
+            throw new Error("Voice audio is empty");
+        }
+
+        const contentType =
+            (blob.type || mimeType || "audio/webm").split(";")[0];
+
+        const audioData =
+            `data:${contentType};base64,${base64}`;
+
+        const data = await api("/api/voice", {
+            method: "POST",
+            body: JSON.stringify({
+                receiverId: selected.id,
+                audio: audioData
+            })
+        });
 
         if(data.message){
-
-            addMessage(
-                data.message
-            );
-
+            addMessage(data.message);
         }
 
     }catch(error){
 
-        alert(
-            error.message
-        );
+        alert(error.message);
 
     }finally{
 
         mediaRecorder = null;
-
         audioChunks = [];
 
-        const button =
-            $("novaVoiceBtn");
+        const button = $("novaVoiceBtn");
 
         if(button){
-
             button.disabled = false;
-
-            button.textContent =
-                "&#127908;";
-
-            button.classList.remove(
-                "recording"
-            );
-
+            button.textContent = "🎙️";
+            button.classList.remove("recording");
         }
 
     }
-
 }
-
 
 // ============================================================
 // CONTACTS
