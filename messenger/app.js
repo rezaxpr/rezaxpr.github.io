@@ -208,7 +208,7 @@ function buildAuthUI(){
         <div class="nova-auth-box">
 
             <div class="nova-auth-logo">
-                &#10022;
+                <img src="/nova-logo.png" alt="Nova">
             </div>
 
             <h1>Nova</h1>
@@ -792,7 +792,7 @@ function renderUsers(){
         >
 
             <div class="avatar nova-ai-avatar">
-                &#10022;
+                <img src="/nova-logo.png" alt="Nova">
             </div>
 
             <div class="user-info">
@@ -1053,7 +1053,7 @@ function renderAIMessages(){
         <div class="empty">
 
             <div class="empty-logo">
-                &#10022;
+                <img src="/nova-logo.png" alt="Nova">
             </div>
 
             <h2>Nova AI</h2>

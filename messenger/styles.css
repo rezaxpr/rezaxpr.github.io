@@ -933,3 +933,17 @@ button {
     }
 }
 
+
+.logo img,.nova-auth-logo img,.empty-logo img,.nova-ai-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius:inherit;
+}
+
+.logo img,.nova-auth-logo img,.empty-logo img,.nova-ai-avatar img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  border-radius:inherit;
+}
