@@ -633,7 +633,7 @@ function updateMyProfileUI(){
         "Nova User";
 
     $("me").textContent =
-        `${name} ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ${me.phone || ""}`;
+        `${name} • ${me.phone || ""}`;
 
 }
 
@@ -1317,7 +1317,7 @@ function renderAIMessages(){
         <div class="empty">
 
             <div class="empty-logo">
-                ÃƒÂ¢Ã…â€œÃ‚Â¦
+                ✦
             </div>
 
             <h2>Nova AI</h2>
@@ -1483,13 +1483,13 @@ function renderMessages(messages){
             <div class="empty">
 
                 <div class="empty-logo">
-                    ÃƒÂ¢Ã…â€œÃ‚Â¦
+                    ✦
                 </div>
 
                 <h2>No messages yet</h2>
 
                 <p>
-                    Say hello ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹
+                    Say hello 👋
                 </p>
 
             </div>
@@ -2102,7 +2102,7 @@ function setupSpeechButton(){
             );
 
             button.textContent =
-                "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â ";
+                "●";
 
         };
 
@@ -2270,7 +2270,7 @@ function setupVoiceButton(){
         "nova-voice-btn";
 
     button.textContent =
-        "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
+        "🎤";
 
     button.title =
         "Send voice message";
@@ -2357,7 +2357,7 @@ async function startVoiceRecording(){
             $("novaVoiceBtn");
 
         button.textContent =
-            "ÃƒÂ¢Ã‚ÂÃ‚Â¹ÃƒÂ¯Ã‚Â¸Ã‚Â";
+            "⏹️";
 
         button.classList.add(
             "recording"
@@ -2496,7 +2496,7 @@ function cleanupVoiceRecordingState(){
     if(button){
 
         button.textContent =
-            "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
+            "🎤";
 
         button.classList.remove(
             "recording"
@@ -2595,7 +2595,7 @@ function setupContactsButton(){
         "nova-contacts-btn";
 
     button.textContent =
-        "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¥ Contacts";
+        "👥 Contacts";
 
     button.addEventListener(
         "click",
@@ -2829,7 +2829,7 @@ function addNovaJumpButton(){
         "button";
 
     button.innerHTML = `
-        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â®
+        🎮
         <span>
             Nova Jump Game
         </span>
@@ -2880,11 +2880,11 @@ function openNovaJump(){
                         id="novaJumpBack"
                         type="button"
                     >
-                        ÃƒÂ¢Ã¢â‚¬Â Ã‚Â
+                        ←
                     </button>
 
                     <div id="novaJumpTitle">
-                        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â® Nova Jump Game
+                        🎮 Nova Jump Game
                     </div>
 
                 </div>
