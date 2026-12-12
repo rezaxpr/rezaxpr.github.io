@@ -208,7 +208,6 @@ function buildAuthUI(){
         <div class="nova-auth-box">
 
             <div class="nova-auth-logo">
-                <img src="/nova-logo.png" alt="Nova">
             </div>
 
             <h1>Nova</h1>
@@ -615,6 +614,8 @@ function showMessenger(){
 
     setupContactsButton();
 
+    setupNovaPayUI();
+
     setupNovaJump();
 
 }
@@ -632,9 +633,274 @@ function updateMyProfileUI(){
         "Nova User";
 
     $("me").textContent =
-        `${name} - ${me.phone || ""}`;
+        `${name} ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ${me.phone || ""}`;
 
 }
+
+
+
+// ============================================================
+// NOVA PAY FRONTEND V1
+// Demo wallet, transfers and transaction history
+// ============================================================
+
+let novaWalletData = null;
+let novaWalletLoading = false;
+
+function setupNovaPayUI(){
+
+    const usersBox = $("users");
+    if(!usersBox) return;
+
+    if(!$("novaWalletBtn")){
+        const walletButton = document.createElement("button");
+        walletButton.id = "novaWalletBtn";
+        walletButton.type = "button";
+        walletButton.className = "nova-pay-side-btn";
+        walletButton.textContent = "💳 کیف پول Nova";
+        walletButton.addEventListener("click", openNovaWallet);
+        usersBox.parentElement.insertBefore(walletButton, $("novaContactsBtn") || usersBox);
+    }
+
+    if(!$("novaCardTransferBtn")){
+        const cardButton = document.createElement("button");
+        cardButton.id = "novaCardTransferBtn";
+        cardButton.type = "button";
+        cardButton.className = "nova-pay-side-btn nova-card-side-btn";
+        cardButton.textContent = "🏦 کارت‌به‌کارت";
+        cardButton.addEventListener("click", showCardTransferInfo);
+        usersBox.parentElement.insertBefore(cardButton, $("novaContactsBtn") || usersBox);
+    }
+
+    if(!$("novaPayModal")){
+        const modal = document.createElement("div");
+        modal.id = "novaPayModal";
+        modal.className = "nova-pay-modal";
+        modal.hidden = true;
+        modal.innerHTML = `
+            <div class="nova-pay-panel">
+                <button type="button" class="nova-pay-close" id="novaPayClose">×</button>
+                <div class="nova-pay-heading">
+                    <span>💳</span>
+                    <div>
+                        <h2>Nova Pay</h2>
+                        <p>کیف پول آزمایشی Nova</p>
+                    </div>
+                </div>
+
+                <div class="nova-wallet-card">
+                    <span>موجودی آزمایشی شما</span>
+                    <strong id="novaWalletBalance">در حال دریافت...</strong>
+                    <small>اعتبار آزمایشی؛ بدون ارزش پولی واقعی</small>
+                </div>
+
+                <div class="nova-pay-form">
+                    <h3>انتقال اعتبار به کاربر Nova</h3>
+                    <input id="novaReceiverPhone" type="tel"
+                        placeholder="شماره موبایل گیرنده: 0912...">
+                    <input id="novaTransferAmount" type="number"
+                        min="1" max="5000000" step="1"
+                        placeholder="مبلغ اعتبار">
+                    <input id="novaTransferDescription" type="text"
+                        maxlength="120" placeholder="توضیحات (اختیاری)">
+                    <button type="button" id="novaTransferBtn">
+                        انتقال آزمایشی
+                    </button>
+                    <p id="novaPayMessage" class="nova-pay-message"></p>
+                </div>
+
+                <div class="nova-history">
+                    <h3>تاریخچه تراکنش‌ها</h3>
+                    <div id="novaHistoryList">در حال دریافت تاریخچه...</div>
+                </div>
+
+                <p class="nova-pay-warning">
+                    این کیف پول فقط آزمایشی است. هیچ پول واقعی یا انتقال بانکی انجام نمی‌شود.
+                </p>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        $("novaPayClose").addEventListener("click", closeNovaWallet);
+        modal.addEventListener("click", event => {
+            if(event.target === modal) closeNovaWallet();
+        });
+        $("novaTransferBtn").addEventListener("click", submitNovaTransfer);
+    }
+}
+
+async function openNovaWallet(){
+
+    setupNovaPayUI();
+
+    const modal = $("novaPayModal");
+    if(!modal) return;
+
+    modal.hidden = false;
+    document.body.classList.add("nova-pay-open");
+
+    $("novaPayMessage").textContent = "";
+    $("novaWalletBalance").textContent = "در حال دریافت...";
+    $("novaHistoryList").textContent = "در حال دریافت تاریخچه...";
+
+    await refreshNovaWallet();
+}
+
+function closeNovaWallet(){
+    const modal = $("novaPayModal");
+    if(modal) modal.hidden = true;
+    document.body.classList.remove("nova-pay-open");
+}
+
+async function refreshNovaWallet(){
+
+    if(novaWalletLoading) return;
+    novaWalletLoading = true;
+
+    try{
+        const result = await api("/api/pay/demo/wallet");
+        novaWalletData = result;
+
+        $("novaWalletBalance").textContent =
+            Number(result.balance || 0).toLocaleString("fa-IR") + " اعتبار";
+
+        await loadNovaHistory();
+
+    }catch(error){
+        $("novaWalletBalance").textContent = "خطا در دریافت موجودی";
+        $("novaPayMessage").textContent = error.message;
+        $("novaPayMessage").className = "nova-pay-message error";
+    }finally{
+        novaWalletLoading = false;
+    }
+}
+
+async function loadNovaHistory(){
+
+    const container = $("novaHistoryList");
+    if(!container) return;
+
+    try{
+        const result = await api("/api/pay/demo/history");
+        const transactions = result.transactions || result.history || [];
+
+        if(!transactions.length){
+            container.innerHTML = '<div class="nova-history-empty">هنوز تراکنشی ثبت نشده است.</div>';
+            return;
+        }
+
+        container.innerHTML = transactions.map(item => {
+
+            const outgoing = String(item.sender_id) === String(me?.id);
+            const amount = Number(item.amount || 0);
+            const date = item.created_at || item.createdAt || "";
+            const description = escapeHtml(item.description || "انتقال اعتبار");
+
+            return `
+                <div class="nova-history-item">
+                    <div class="nova-history-icon">${outgoing ? "↗" : "↙"}</div>
+                    <div class="nova-history-info">
+                        <b>${outgoing ? "انتقال به کاربر" : "دریافت اعتبار"}</b>
+                        <small>${description}</small>
+                        <small>${escapeHtml(date)}</small>
+                    </div>
+                    <strong class="${outgoing ? "outgoing" : "incoming"}">
+                        ${outgoing ? "−" : "+"}${amount.toLocaleString("fa-IR")}
+                    </strong>
+                </div>
+            `;
+        }).join("");
+
+    }catch(error){
+        container.textContent = "خطا در دریافت تاریخچه: " + error.message;
+    }
+}
+
+async function submitNovaTransfer(){
+
+    const phone = normalizePhone($("novaReceiverPhone").value);
+    const amount = Number($("novaTransferAmount").value);
+    const description = $("novaTransferDescription").value.trim();
+    const button = $("novaTransferBtn");
+    const message = $("novaPayMessage");
+
+    message.textContent = "";
+    message.className = "nova-pay-message";
+
+    if(!validIranPhone(phone)){
+        message.textContent = "شماره موبایل گیرنده معتبر نیست.";
+        message.classList.add("error");
+        return;
+    }
+
+    if(!Number.isSafeInteger(amount) || amount < 1 || amount > 5000000){
+        message.textContent = "مبلغ باید عدد صحیح بین ۱ تا ۵٬۰۰۰٬۰۰۰ باشد.";
+        message.classList.add("error");
+        return;
+    }
+
+    if(!confirm("انتقال " + amount.toLocaleString("fa-IR") +
+        " اعتبار آزمایشی انجام شود؟")) return;
+
+    button.disabled = true;
+    button.textContent = "در حال انتقال...";
+
+    try{
+
+        const key = crypto.randomUUID
+            ? crypto.randomUUID()
+            : "nova-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+
+        const result = await api("/api/pay/demo/transfer", {
+            method: "POST",
+            body: JSON.stringify({
+                receiverPhone: phone,
+                amount,
+                description,
+                idempotencyKey: key
+            })
+        });
+
+        message.textContent = result.alreadyProcessed
+            ? "این درخواست قبلاً ثبت شده است."
+            : "انتقال آزمایشی با موفقیت ثبت شد.";
+
+        message.classList.add("success");
+
+        $("novaReceiverPhone").value = "";
+        $("novaTransferAmount").value = "";
+        $("novaTransferDescription").value = "";
+
+        if(typeof result.balance === "number"){
+            $("novaWalletBalance").textContent =
+                result.balance.toLocaleString("fa-IR") + " اعتبار";
+        }
+
+        await refreshNovaWallet();
+
+    }catch(error){
+
+        message.textContent = error.message || "انتقال انجام نشد.";
+        message.classList.add("error");
+
+    }finally{
+        button.disabled = false;
+        button.textContent = "انتقال آزمایشی";
+    }
+}
+
+function showCardTransferInfo(){
+
+    alert(
+        "کارت‌به‌کارت واقعی هنوز در Nova فعال نیست.\n\n" +
+        "برای امنیت کاربران، شماره کارت، CVV2، رمز پویا و اطلاعات بانکی را در Nova وارد نکنید.\n\n" +
+        "این قابلیت پس از بررسی مسیر بانکی و مجوزهای لازم تکمیل می‌شود. در حال حاضر انتقال اعتبار آزمایشی از کیف پول Nova امکان‌پذیر است."
+    );
+}
+
+// ============================================================
+// END NOVA PAY FRONTEND V1
+// ============================================================
 
 
 async function boot(){
@@ -642,57 +908,56 @@ async function boot(){
     buildAuthUI();
 
     if(!token){
+
         $("auth").hidden = false;
+
         $("app").hidden = true;
+
         return;
+
     }
 
     try{
-        const data = await api("/api/me");
+
+        const data =
+            await api("/api/me");
 
         me = data.user;
 
         if(!me){
-            throw new Error("User information missing.");
+            throw new Error(
+                "User information missing."
+            );
         }
 
         showMessenger();
 
     }catch(error){
 
-        console.error("BOOT ERROR:", error);
+        console.error(
+            "BOOT ERROR:",
+            error
+        );
 
-        const message = String(error.message || "");
+        localStorage.removeItem(
+            "nova_token"
+        );
 
-        const unauthorized =
-            /401|403|unauthorized|invalid token|jwt expired|token expired/i.test(message);
+        token = null;
 
-        if(unauthorized){
+        me = null;
 
-            localStorage.removeItem("nova_token");
-            token = null;
-            me = null;
+        $("auth").hidden = false;
 
-            $("auth").hidden = false;
-            $("app").hidden = true;
+        $("app").hidden = true;
 
-            showMessage(
-                "Your session expired. Please login again.",
-                "error"
-            );
+        showMessage(
+            "Your session expired. Please login again.",
+            "error"
+        );
 
-        }else{
-
-            $("auth").hidden = false;
-            $("app").hidden = true;
-
-            showMessage(
-                "Connection to Nova server failed. Your login is saved. Check your internet and try again.",
-                "error"
-            );
-
-        }
     }
+
 }
 
 
@@ -792,7 +1057,6 @@ function renderUsers(){
         >
 
             <div class="avatar nova-ai-avatar">
-                <img src="/nova-logo.png" alt="Nova">
             </div>
 
             <div class="user-info">
@@ -1053,7 +1317,7 @@ function renderAIMessages(){
         <div class="empty">
 
             <div class="empty-logo">
-                <img src="/nova-logo.png" alt="Nova">
+                ÃƒÂ¢Ã…â€œÃ‚Â¦
             </div>
 
             <h2>Nova AI</h2>
@@ -1219,13 +1483,13 @@ function renderMessages(messages){
             <div class="empty">
 
                 <div class="empty-logo">
-                    &#10022;
+                    ÃƒÂ¢Ã…â€œÃ‚Â¦
                 </div>
 
                 <h2>No messages yet</h2>
 
                 <p>
-                    Say hello &#128075;
+                    Say hello ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ¢â‚¬Â¹
                 </p>
 
             </div>
@@ -1375,7 +1639,7 @@ function addMessage(message){
             <div class="voice-message">
 
                 <span>
-                    &#127897;
+                    
                 </span>
 
                 <audio
@@ -1838,7 +2102,7 @@ function setupSpeechButton(){
             );
 
             button.textContent =
-                "&#9209;";
+                "ÃƒÂ¢Ã¢â‚¬â€œÃ‚Â ";
 
         };
 
@@ -2006,7 +2270,7 @@ function setupVoiceButton(){
         "nova-voice-btn";
 
     button.textContent =
-        "";
+        "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
 
     button.title =
         "Send voice message";
@@ -2093,7 +2357,7 @@ async function startVoiceRecording(){
             $("novaVoiceBtn");
 
         button.textContent =
-            "&#127897;";
+            "ÃƒÂ¢Ã‚ÂÃ‚Â¹ÃƒÂ¯Ã‚Â¸Ã‚Â";
 
         button.classList.add(
             "recording"
@@ -2232,7 +2496,7 @@ function cleanupVoiceRecordingState(){
     if(button){
 
         button.textContent =
-            "";
+            "ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â¤";
 
         button.classList.remove(
             "recording"
@@ -2331,7 +2595,7 @@ function setupContactsButton(){
         "nova-contacts-btn";
 
     button.textContent =
-        "&#128101; Contacts";
+        "ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â¥ Contacts";
 
     button.addEventListener(
         "click",
@@ -2565,7 +2829,7 @@ function addNovaJumpButton(){
         "button";
 
     button.innerHTML = `
-        &#127918;
+        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â®
         <span>
             Nova Jump Game
         </span>
@@ -2616,11 +2880,11 @@ function openNovaJump(){
                         id="novaJumpBack"
                         type="button"
                     >
-                        &#8592;
+                        ÃƒÂ¢Ã¢â‚¬Â Ã‚Â
                     </button>
 
                     <div id="novaJumpTitle">
-                        &#127918; Nova Jump Game
+                        ÃƒÂ°Ã…Â¸Ã…Â½Ã‚Â® Nova Jump Game
                     </div>
 
                 </div>
